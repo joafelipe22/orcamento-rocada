@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitar Orçamento - Roçadeira e Poda</title>
+    <style>
+        :root {
+            --primary: #2e7d32;
+            --secondary: #4caf50;
+            --dark: #1b5e20;
+            --light: #f4f9f4;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light);
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 500px;
+            background: white;
+            margin: 0 auto;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: var(--dark);
+            text-align: center;
+            margin-top: 0;
+        }
+        p {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--dark);
+        }
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+        input[type="text"]:focus, textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+        .file-upload {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+        .file-upload label {
+            display: block;
+            background: #e8f5e9;
+            color: var(--primary);
+            border: 2px dashed var(--primary);
+            padding: 15px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        input[type="file"] {
+            display: none;
+        }
+        #preview {
+            width: 100%;
+            max-height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: none;
+        }
+        button {
+            width: 100%;
+            background-color: #25d366;
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 10px rgba(37, 211, 102, 0.3);
+            transition: 0.3s;
+        }
+        button:hover {
+            background-color: #1ebd58;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🌿 Roçadeira & Poda</h2>
+    <p>Preencha os dados abaixo para enviar seu orçamento direto no meu WhatsApp!</p>
+    
+    <form id="orcamentoForm">
+        <div class="form-group">
+            <label for="nome">Seu Nome:</label>
+            <input type="text" id="nome" placeholder="Ex: João Silva" required>
+        </div>
+
+        <div class="form-group">
+            <label for="local">Local do Serviço (Endereço):</label>
+            <textarea id="local" rows="3" placeholder="Ex: Rua Flores, 123 - Bairro Centro" required></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Foto do Local/Gramado:</label>
+            <div class="file-upload">
+                <label id="uploadLabel" for="foto">📸 Tirar ou Escolher Foto</label>
+                <input type="file" id="foto" accept="image/*">
+            </div>
+            <img id="preview" alt="Prévia da foto">
+        </div>
+
+        <!-- O número foi alterado abaixo para o seu WhatsApp com o código do país (55) -->
+        <button type="button" onclick="enviarWhatsApp('5521991906469')">
+            Enviar para o WhatsApp
+        </button>
+    </form>
+</div>
+
+<script>
+    // Mostrar prévia da foto selecionada
+    document.getElementById('foto').addEventListener('change', function(e) {
+        const preview = document.getElementById('preview');
+        const uploadLabel = document.getElementById('uploadLabel');
+        const file = e.target.files[0];
+        
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                preview.src = event.target.result;
+                preview.style.display = 'block';
+                uploadLabel.textContent = "✅ Foto Adicionada!";
+                uploadLabel.style.background = "#c8e6c9";
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+
+    function enviarWhatsApp(meuNumero) {
+        const nome = document.getElementById('nome').value;
+        const local = document.getElementById('local').value;
+        const fotoInput = document.getElementById('foto');
+
+        if(!nome || !local) {
+            alert('Por favor, preencha o Nome e o Local do serviço!');
+            return;
+        }
+
+        // Monta o texto da mensagem
+        let mensagem = `🌱 *NOVO PEDIDO DE ORÇAMENTO* 🌱\n\n`;
+        mensagem += `👤 *Nome:* ${nome}\n`;
+        mensagem += `📍 *Local:* ${local}\n\n`;
+        
+        if(fotoInput.files.length > 0) {
+            mensagem += `📸 *Nota:* Por favor, envie a foto do local que você anexou no formulário aqui nesta conversa para que eu possa avaliar melhor.`;
+        } else {
+            mensagem += `⚠️ *Nota:* Cliente não anexou foto.`;
+        }
+
+        // Codifica o texto para o link do WhatsApp
+        const textoCodificado = encodeURIComponent(mensagem);
+        
+        // Link corrigido para abrir o WhatsApp corretamente
+        const urlFinal = `https://whatsapp.com{meuNumero}&text=${textoCodificado}`;
+        
+        window.open(urlFinal, '_blank');
+    }
+</script>
+
+</body>
+</html>
